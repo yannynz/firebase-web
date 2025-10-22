@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat com Gemini</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="chat-container">
+    <div class="header">
+      <h1>Chat com Gemini AI</h1>
+      <button id="clearBtn" class="clear-btn">🗑️ Limpar</button>
+    </div>
+    <div id="chatHistory" class="chat-history"></div>
+    <div class="input-area">
+      <input type="file" id="imageInput" accept="image/*" style="display: none;" />
+      <button id="imageBtn" class="image-btn">📷 Imagem</button>
+      <input type="text" id="userInput" placeholder="Digite sua pergunta..." />
+      <button id="sendBtn">Enviar</button>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
