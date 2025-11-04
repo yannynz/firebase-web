@@ -3,23 +3,135 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chat com Gemini</title>
+  <title>Receipts AI Web</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="chat-container">
-    <div class="header">
-      <h1>Chat com Gemini AI</h1>
-      <button id="clearBtn" class="clear-btn">🗑️ Limpar</button>
-    </div>
-    <div id="chatHistory" class="chat-history"></div>
-    <div class="input-area">
-      <input type="file" id="imageInput" accept="image/*" style="display: none;" />
-      <button id="imageBtn" class="image-btn">📷 Imagem</button>
-      <input type="text" id="userInput" placeholder="Digite sua pergunta..." />
-      <button id="sendBtn">Enviar</button>
-    </div>
-  </div>
+  <main class="page">
+    <header class="page__header">
+      <div>
+        <h1>Receipts AI Web</h1>
+        <p class="page__subtitle">Analise notas fiscais com Gemini e refine os dados antes de exportar.</p>
+      </div>
+    </header>
+
+    <section class="card analyzer" aria-labelledby="analyzerTitle">
+      <div class="card__header">
+        <div>
+          <h2 id="analyzerTitle">1. Escolha uma imagem</h2>
+          <p class="card__subtitle">Use um cupom fiscal em JPG ou PNG. A captura ativa a análise automática.</p>
+        </div>
+      </div>
+
+      <form id="analyzerForm" class="analyzer__form">
+        <label for="imageInput" class="upload">
+          <input type="file" id="imageInput" accept="image/*" capture="environment" multiple>
+          <span id="uploadLabelText">Clique para enviar ou arraste os recibos</span>
+          <small>Formatos suportados: JPG, JPEG, PNG</small>
+        </label>
+        <div id="previewWrapper" class="preview-list hidden">
+          <div class="preview-list__header">
+            <p id="previewCount" class="preview-list__count"></p>
+            <button type="button" id="clearSelectionBtn" class="button button--ghost">Limpar seleção</button>
+          </div>
+          <ul id="previewList" class="preview-list__items"></ul>
+        </div>
+        <button id="analyzeBtn" type="submit" class="button button--primary" disabled>Extrair dados</button>
+      </form>
+
+      <p id="statusMessage" class="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card results hidden" id="resultsSection" aria-labelledby="resultsTitle">
+      <div class="card__header">
+        <div>
+          <h2 id="resultsTitle">2. Revise os campos</h2>
+          <p class="card__subtitle">Ajuste qualquer valor necessário antes de copiar ou baixar.</p>
+        </div>
+      </div>
+
+      <div class="results__layout">
+        <aside class="results__list" aria-label="Recibos analisados">
+          <ul id="receiptList" class="results__list-items"></ul>
+        </aside>
+        <form id="resultsForm" class="results__form">
+          <div class="field">
+            <label for="storeInput">Estabelecimento</label>
+            <input id="storeInput" name="store" type="text" placeholder="Nome do estabelecimento" autocomplete="organization">
+          </div>
+          <section class="items">
+            <div class="items__header">
+              <span>Itens do recibo</span>
+              <button type="button" id="addItemBtn" class="button button--ghost button--small">Adicionar item</button>
+            </div>
+            <div class="items__table-wrapper">
+              <table class="items__table">
+                <thead>
+                  <tr>
+                    <th>Descrição</th>
+                    <th>Qtd.</th>
+                    <th>Preço unit.</th>
+                    <th>Total</th>
+                    <th aria-label="Ações"></th>
+                  </tr>
+                </thead>
+                <tbody id="itemsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+          <div class="field-group">
+            <div class="field">
+              <label for="totalInput">Total (R$)</label>
+              <input id="totalInput" name="total" type="number" min="0" step="0.01" inputmode="decimal">
+            </div>
+            <div class="field">
+              <label for="categoryInput">Categoria</label>
+              <select id="categoryInput" name="category"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tsInput">Data e hora</label>
+            <input id="tsInput" name="ts" type="datetime-local">
+          </div>
+          <div class="field">
+            <label for="rawDateInput">Data original (opcional)</label>
+            <input id="rawDateInput" name="rawDate" type="text" placeholder="Data como aparece no cupom">
+          </div>
+        </form>
+      </div>
+
+      <div class="results__actions">
+        <button type="button" id="copyResultBtn" class="button button--secondary">Copiar JSON</button>
+        <button type="button" id="downloadResultBtn" class="button button--ghost">Baixar JSON</button>
+        <button type="button" id="downloadAllBtn" class="button button--ghost">Baixar tudo (JSON)</button>
+      </div>
+    </section>
+
+    <section class="card assistant" id="assistantSection" aria-labelledby="assistantTitle">
+      <div class="card__header">
+        <div>
+          <h2 id="assistantTitle">3. Converse com o especialista</h2>
+          <p class="card__subtitle">Tire dúvidas sobre integração com Firebase, Gemini e extração de recibos.</p>
+        </div>
+      </div>
+
+      <div id="chatHistory" class="assistant__history" aria-live="polite"></div>
+
+      <form id="chatForm" class="assistant__form">
+        <label for="chatInput" class="field">
+          <span>Sua pergunta</span>
+          <textarea id="chatInput" rows="3" placeholder="Pergunte sobre melhores práticas, limitações ou como aproveitar os dados do recibo."></textarea>
+        </label>
+        <div class="assistant__actions">
+          <button type="submit" id="chatSendBtn" class="button button--primary">Enviar pergunta</button>
+          <button type="button" id="resetChatBtn" class="button button--ghost">Nova conversa</button>
+        </div>
+      </form>
+
+      <p id="chatStatus" class="status" aria-live="polite"></p>
+    </section>
+  </main>
+
   <script type="module" src="src/main.js"></script>
 </body>
 </html>
